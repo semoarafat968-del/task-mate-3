@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskMate — MSA Smart Study & Priority Planner</title>
+  <style>
+    :root {
+      --navy: #252a5c;
+      --navy-dark: #1b1f47;
+      --navy-soft: #eef0f8;
+      --teal: #0ea5a4;
+      --teal-dark: #0b8786;
+      --teal-soft: #e6f7f7;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #182039;
+      --muted: #5d6785;
+      --border: #dfe5f1;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(37, 42, 92, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Header & Navigation */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(27, 31, 71, 0.22);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--teal);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(14, 165, 164, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-tab {
+      color: rgba(255, 255, 255, 0.84);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-tab.active {
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(14, 165, 164, 0.35);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-dark);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* Urgent Reminder Banner */
+    .urgent-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, #fff5f5 0%, #fffbeb 100%);
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.06);
+    }
+
+    .urgent-banner.show {
+      display: flex;
+    }
+
+    .urgent-text {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .urgent-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      margin-top: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: 0 4px 14px rgba(37, 42, 92, 0.04);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    .stat-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Start First Hero Card */
+    .hero-priority {
+      background: linear-gradient(135deg, var(--navy) 0%, #2f3675 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(37, 42, 92, 0.22);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-priority-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 165, 164, 0.24);
+      border: 1px solid rgba(14, 165, 164, 0.55);
+      color: #99f6e4;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .hero-meta {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .score-ring {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--teal);
+      border-radius: 14px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 92px;
+    }
+
+    .score-ring-num {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #5eead4;
+      line-height: 1;
+    }
+
+    .score-ring-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 3px;
+    }
+
+    .breakdown-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .breakdown-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .section-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-practical {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid #b5eceb;
+    }
+
+    .badge-theoretical {
+      background: var(--navy-soft);
+      color: var(--navy);
+      border: 1px solid #cfd6ee;
+    }
+
+    .badge-quiz {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-assignment {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-easy { background: var(--success-soft); color: var(--success); }
+    .badge-medium { background: var(--warning-soft); color: var(--warning); }
+    .badge-hard { background: var(--danger-soft); color: var(--danger); }
+
+    .badge-done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .score-chip {
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .score-chip.high {
+      background: var(--danger);
+    }
+
+    .score-chip.mid {
+      background: var(--teal-dark);
+    }
+
+    /* Priority Queue List */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .queue-item:hover {
+      border-color: var(--teal);
+    }
+
+    .queue-rank {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .queue-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .queue-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* Auto Classifier Overview Panel */
+    .course-class-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .course-class-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fafbfe;
+    }
+
+    .course-class-name {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .course-class-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .select-compact {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Manager Toolbar & Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 230px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.14);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(37, 42, 92, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    .task-card.completed {
+      opacity: 0.74;
+      background: #f9fafc;
+    }
+
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .task-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .task-course {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .task-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 9px 11px;
+      background: #f8fafd;
+      border-radius: 10px;
+    }
+
+    .task-override-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* AI Study Coach */
+    .coach-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .coach-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.14);
+    }
+
+    .coach-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 560px;
+      max-height: 72vh;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--navy);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(37, 42, 92, 0.04);
+    }
+
+    .msg-ai h4 {
+      color: var(--navy);
+      margin: 8px 0 4px;
+      font-size: 0.94rem;
+    }
+
+    .msg-ai h4:first-child {
+      margin-top: 0;
+    }
+
+    .msg-ai ul, .msg-ai ol {
+      padding-left: 18px;
+      margin: 6px 0;
+    }
+
+    .msg-ai li {
+      margin-bottom: 4px;
+    }
+
+    .msg-ai p {
+      margin-bottom: 6px;
+    }
+
+    .msg-ai p:last-child {
+      margin-bottom: 0;
+    }
+
+    .checklist-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--teal-soft);
+      border: 1px solid #b5eceb;
+      border-radius: 10px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.87rem;
+      cursor: pointer;
+    }
+
+    .checklist-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .checklist-item input {
+      margin-top: 3px;
+      accent-color: var(--teal);
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ai-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .ai-source-live {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .ai-source-offline {
+      background: #eef1f7;
+      color: #475070;
+      border: 1px solid #d5dbe8;
+    }
+
+    .api-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .api-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .api-dot.ready {
+      background: var(--success);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    /* In-Page Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 25, 58, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 22px 48px rgba(17, 21, 51, 0.28);
+      overflow: hidden;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.3rem;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfe;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(27, 31, 71, 0.26);
+      border-left: 4px solid var(--teal);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .home-grid,
+      .coach-layout {
+        grid-template-columns: 1fr;
+      }
+      .chat-box {
+        height: 460px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner {
+        padding: 12px 14px;
+      }
+      .nav-tabs {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .nav-tab {
+        flex: 1;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 0.82rem;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .task-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">TM</div>
+        <div>
+          <div class="brand-title">TaskMate</div>
+          <div class="brand-sub">MSA Business &amp; Management Sciences Planner (All Faculties Ready)</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button class="nav-tab active" data-tab="home">Home</button>
+        <button class="nav-tab" data-tab="manager">Assignments &amp; Quizzes</button>
+        <button class="nav-tab" data-tab="coach">AI Study Coach</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost-light btn-sm" id="openApiModalBtn">AI Key</button>
+        <button class="btn btn-primary btn-sm" id="quickAddBtn">+ New Task</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Urgent Reminder Banner -->
+    <div class="urgent-banner" id="urgentBanner">
+      <div class="urgent-text">
+        <span class="urgent-dot"></span>
+        <div id="urgentBannerText"></div>
+      </div>
+      <button class="btn btn-navy btn-sm" id="urgentJumpBtn">View Priority</button>
+    </div>
+
+    <!-- TAB 1: HOME -->
+    <section class="tab-panel active" id="tab-home">
+      <div class="grid-stats" id="homeStats"></div>
+
+      <!-- Start With This First Hero -->
+      <div id="heroPriorityContainer"></div>
+
+      <div class="home-grid">
+        <!-- Priority Planner Queue -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Priority Planner (0–100 Score)</h2>
+              <p class="section-sub">Urgency (45) + Difficulty (25) + Hours (20) + Quiz Bonus (10)</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('manager')">Manage All</button>
+          </div>
+          <div class="queue-list" id="priorityQueueList"></div>
+        </div>
+
+        <!-- Auto-Classifier Overview -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Course Auto-Classifier</h2>
+              <p class="section-sub">Automatic Practical vs. Theoretical detection with manual override</p>
+            </div>
+          </div>
+          <div class="course-class-list" id="courseClassifierList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ASSIGNMENTS & QUIZZES -->
+    <section class="tab-panel" id="tab-manager">
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search by assignment, quiz, or course name..."
+          />
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline btn-sm" id="resetSampleBtn">Reset Sample Data</button>
+          <button class="btn btn-primary" id="managerAddBtn">+ Add Assignment / Quiz</button>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-filter="all">All</button>
+        <button class="pill" data-filter="assignment">Assignments</button>
+        <button class="pill" data-filter="quiz">Quizzes</button>
+        <button class="pill" data-filter="practical">Practical</button>
+        <button class="pill" data-filter="theoretical">Theoretical</button>
+        <button class="pill" data-filter="open">Open</button>
+      </div>
+
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <!-- TAB 3: AI STUDY COACH -->
+    <section class="tab-panel" id="tab-coach">
+      <div class="coach-layout">
+        <div class="coach-sidebar">
+          <div class="card">
+            <div class="section-head" style="margin-bottom: 10px;">
+              <h2 class="section-title">Gemini Study Coach</h2>
+              <span class="api-status-pill" id="apiStatusPill">
+                <span class="api-dot" id="apiDot"></span>
+                <span id="apiStatusLabel">Offline Ready</span>
+              </span>
+            </div>
+            <p class="section-sub" style="margin-bottom: 12px;">
+              Select an open assignment or quiz to get tailored study tips, generate a quick quiz prep checklist, or ask any study question.
+            </p>
+
+            <label class="field-label" for="coachTaskSelect">Focused Open Task</label>
+            <select class="select" id="coachTaskSelect" style="margin-bottom: 12px;"></select>
+
+            <div class="coach-actions-stack">
+              <button class="btn btn-primary" id="getTipsBtn">Subject-Specific Study Tips</button>
+              <button class="btn btn-navy" id="getChecklistBtn">Create Quick Quiz Prep Checklist</button>
+              <button class="btn btn-outline btn-sm" id="coachConfigBtn">Configure Gemini API Key</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title" style="font-size: 0.94rem; margin-bottom: 6px;">Quick Study Prompts</h3>
+            <div style="display: flex; flex-direction: column; gap: 7px;">
+              <button class="btn btn-outline btn-sm quick-prompt" data-prompt="Create a 90-minute focused study plan for my selected task.">
+                90-min study block plan
+              </button>
+              <button class="btn btn-outline btn-sm quick-prompt" data-prompt="Give me 3 practice questions with short answers for this subject.">
+                3 practice questions + answers
+              </button>
+              <button class="btn btn-outline btn-sm quick-prompt" data-prompt="What common mistakes do Business students make in this topic?">
+                Common mistakes to avoid
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chat-box">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h2 class="section-title">Study Session Chat</h2>
+              <p class="section-sub" id="coachContextLabel">Dual-Mode: Gemini Live AI or Offline Smart Engine</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="clearChatBtn">Clear Chat</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <form class="chat-form" id="chatForm">
+            <input
+              type="text"
+              id="chatInput"
+              class="input"
+              placeholder="Ask a study question (e.g., Explain NPV vs IRR simply)..."
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="sendChatBtn">Ask</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Task Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Add Assignment / Quiz</h3>
+        <button class="modal-close" data-close="taskModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="taskForm">
+        <div class="modal-body">
+          <input type="hidden" id="taskId" />
+
+          <div>
+            <label class="field-label" for="taskTitle">Title *</label>
+            <input class="input" id="taskTitle" required placeholder="e.g., Cash Flow & Ratio Analysis Quiz" />
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="taskType">Type *</label>
+              <select class="select" id="taskType">
+                <option value="assignment">Assignment</option>
+                <option value="quiz">Quiz</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="taskCourse">Course Name *</label>
+              <input
+                class="input"
+                id="taskCourse"
+                list="courseSuggestions"
+                required
+                placeholder="e.g., Corporate Finance"
+              />
+              <datalist id="courseSuggestions">
+                <option value="Financial Accounting & Reporting"></option>
+                <option value="Principles of Marketing"></option>
+                <option value="Business Statistics & Analytics"></option>
+                <option value="Organizational Behavior"></option>
+                <option value="Corporate Finance & Valuation"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="taskDate">Due Date *</label>
+              <input class="input" type="date" id="taskDate" required />
+            </div>
+            <div>
+              <label class="field-label" for="taskTime">Due Time (Optional)</label>
+              <input class="input" type="time" id="taskTime" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="taskDifficulty">Difficulty *</label>
+              <select class="select" id="taskDifficulty">
+                <option value="Easy">Easy</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="taskHours">Estimated Study Hours *</label>
+              <input class="input" type="number" id="taskHours" min="0.5" max="60" step="0.5" value="3" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="taskCategoryOverride">Course Classification (Auto or Manual Override)</label>
+            <select class="select" id="taskCategoryOverride">
+              <option value="auto">Auto-Detect from Course Name</option>
+              <option value="Practical">Practical (Manual Override)</option>
+              <option value="Theoretical">Theoretical (Manual Override)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="taskModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <button class="modal-close" data-close="confirmModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size: 0.94rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="confirmModal">Cancel</button>
+        <button type="button" class="btn btn-danger-soft" id="confirmActionBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini API Key Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+      <div class="modal-header">
+        <h3 id="apiModalTitle">Gemini AI Settings</h3>
+        <button class="modal-close" data-close="apiModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="apiForm">
+        <div class="modal-body">
+          <p style="font-size: 0.86rem; color: var(--muted);">
+            Your API key is stored locally in your browser (<code>localStorage</code>) and sent only to Google's Gemini API when you ask the AI Study Coach.
+          </p>
+          <div>
+            <label class="field-label" for="geminiKeyInput">Gemini API Key</label>
+            <input
+              type="password"
+              class="input"
+              id="geminiKeyInput"
+              placeholder="AIza..."
+              autocomplete="off"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="geminiModelInput">Gemini Model</label>
+            <select class="select" id="geminiModelInput">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended — Fast &amp; Reliable)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-soft" id="clearApiKeyBtn">Remove Key</button>
+          <button type="button" class="btn btn-outline" data-close="apiModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_TASKS = "taskmate_tasks_v1";
+      const STORAGE_COURSE_OVERRIDES = "taskmate_course_overrides_v1";
+      const STORAGE_API_KEY = "taskmate_gemini_key_v1";
+      const STORAGE_MODEL = "taskmate_gemini_model_v1";
+
+      // Practical vs Theoretical keyword classifier (Business & any faculty)
+      const PRACTICAL_KEYWORDS = [
+        "accounting", "finance", "financial", "statistics", "statistical", "quantitative",
+        "analytics", "analysis", "excel", "modeling", "econometrics", "math", "calculus",
+        "algebra", "programming", "coding", "python", "java", "software", "database",
+        "sql", "lab", "laboratory", "engineering", "circuit", "design", "studio",
+        "operations", "supply chain", "tax", "taxation", "audit", "auditing", "budget",
+        "valuation", "data", "simulation", "workshop", "project", "biostatistics", "chemistry", "physics"
+      ];
+
+      const THEORETICAL_KEYWORDS = [
+        "marketing", "management", "organizational", "behaviour", "behavior", "leadership",
+        "strategy", "strategic", "ethics", "law", "legal", "history", "sociology",
+        "psychology", "philosophy", "literature", "communication", "human resource", "hr",
+        "governance", "theory", "principles", "international business", "entrepreneurship",
+        "economics", "macroeconomics", "microeconomics", "politics", "media", "public relations"
+      ];
+
+      function formatDateOffset(daysFromToday) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + daysFromToday);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function createSampleTasks() {
+        return [
+          {
+            id: "sample-1",
+            title: "NPV, IRR & Capital Budgeting Quiz",
+            type: "quiz",
+            course: "Corporate Finance & Valuation",
+            date: formatDateOffset(1),
+            time: "11:00",
+            difficulty: "Hard",
+            hours: 4.5,
+            override: "auto",
+            completed: false
+          },
+          {
+            id: "sample-2",
+            title: "Ratio Analysis & Cash Flow Sheet",
+            type: "assignment",
+            course: "Financial Accounting & Reporting",
+            date: formatDateOffset(2),
+            time: "23:59",
+            difficulty: "Medium",
+            hours: 5,
+            override: "auto",
+            completed: false
+          },
+          {
+            id: "sample-3",
+            title: "STP & Marketing Mix Case Brief",
+            type: "assignment",
+            course: "Principles of Marketing",
+            date: formatDateOffset(4),
+            time: "17:00",
+            difficulty: "Medium",
+            hours: 3,
+            override: "auto",
+            completed: false
+          },
+          {
+            id: "sample-4",
+            title: "Hypothesis Testing & Regression Quiz",
+            type: "quiz",
+            course: "Business Statistics & Analytics",
+            date: formatDateOffset(5),
+            time: "09:30",
+            difficulty: "Hard",
+            hours: 6,
+            override: "auto",
+            completed: false
+          },
+          {
+            id: "sample-5",
+            title: "Motivation Theories Reflection Essay",
+            type: "assignment",
+            course: "Organizational Behavior",
+            date: formatDateOffset(7),
+            time: "",
+            difficulty: "Easy",
+            hours: 2,
+            override: "auto",
+            completed: true
+          }
+        ];
+      }
+
+      // State
+      let tasks = loadTasks();
+      let courseOverrides = loadJson(STORAGE_COURSE_OVERRIDES, {});
+      let currentFilter = "all";
+      let currentSearch = "";
+      let pendingConfirmCallback = null;
+      let chatHistory = [];
+      let isAiBusy = false;
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function loadTasks() {
+        const saved = loadJson(STORAGE_TASKS, null);
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+        if (Array.isArray(saved) && saved.length === 0) return [];
+        const samples = createSampleTasks();
+        localStorage.setItem(STORAGE_TASKS, JSON.stringify(samples));
+        return samples;
+      }
+
+      function saveTasks() {
+        localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+      }
+
+      function saveCourseOverrides() {
+        localStorage.setItem(STORAGE_COURSE_OVERRIDES, JSON.stringify(courseOverrides));
+      }
+
+      // Auto-classifier
+      function autoClassifyCourse(courseName) {
+        const lower = (courseName || "").toLowerCase();
+        let practicalHits = 0;
+        let theoreticalHits = 0;
+        PRACTICAL_KEYWORDS.forEach((kw) => {
+          if (lower.includes(kw)) practicalHits++;
+        });
+        THEORETICAL_KEYWORDS.forEach((kw) => {
+          if (lower.includes(kw)) theoreticalHits++;
+        });
+        if (practicalHits > theoreticalHits) return "Practical";
+        if (theoreticalHits > practicalHits) return "Theoretical";
+        if (practicalHits > 0) return "Practical";
+        return "Theoretical";
+      }
+
+      function getTaskClassification(task) {
+        if (task.override === "Practical" || task.override === "Theoretical") {
+          return { label: task.override, source: "Manual" };
+        }
+        const courseKey = (task.course || "").trim().toLowerCase();
+        if (courseOverrides[courseKey] === "Practical" || courseOverrides[courseKey] === "Theoretical") {
+          return { label: courseOverrides[courseKey], source: "Course Override" };
+        }
+        return { label: autoClassifyCourse(task.course), source: "Auto" };
+      }
+
+      // Local Date & Time Helpers
+      function parseLocalDue(dateStr, timeStr) {
+        const [y, m, d] = (dateStr || formatDateOffset(0)).split("-").map(Number);
+        if (timeStr && /^\d{2}:\d{2}$/.test(timeStr)) {
+          const [hh, mm] = timeStr.split(":").map(Number);
+          return new Date(y, m - 1, d, hh, mm, 0, 0);
+        }
+        return new Date(y, m - 1, d, 23, 59, 0, 0);
+      }
+
+      function getDaysRemaining(task) {
+        const now = new Date();
+        const due = parseLocalDue(task.date, task.time);
+        const diffMs = due.getTime() - now.getTime();
+        return diffMs / (1000 * 60 * 60 * 24);
+      }
+
+      function formatDueLabel(task) {
+        const due = parseLocalDue(task.date, task.time);
+        const datePart = due.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const timePart = task.time
+          ? " · " + due.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+          : "";
+        const days = getDaysRemaining(task);
+        let rel = "";
+        if (task.completed) rel = "Completed";
+        else if (days < 0) rel = "Overdue";
+        else if (days < 1) rel = "Due within 24h";
+        else if (days < 2) rel = "Due tomorrow";
+        else rel = `${Math.ceil(days)}d left`;
+        return `${datePart}${timePart} (${rel})`;
+      }
+
+      // 0-100 Priority Score Formula:
+      // Urgency (0-45) + Difficulty (0-25) + Estimated Hours (0-20) + Quiz Bonus (0 or 10)
+      function computePriority(task) {
+        const days = getDaysRemaining(task);
+        let urgency = 4;
+        if (days <= 0) urgency = 45;
+        else if (days <= 1) urgency = 40;
+        else if (days <= 2) urgency = 34;
+        else if (days <= 4) urgency = 26;
+        else if (days <= 7) urgency = 18;
+        else if (days <= 14) urgency = 10;
+
+        const diffMap = { Easy: 8, Medium: 16, Hard: 25 };
+        const difficulty = diffMap[task.difficulty] || 16;
+
+        const hrs = Math.max(0.5, Number(task.hours) || 1);
+        const hoursScore = Math.min(20, Math.max(2, Math.round(hrs * 2.5)));
+
+        const quizBonus = task.type === "quiz" ? 10 : 0;
+
+        const total = Math.min(100, urgency + difficulty + hoursScore + quizBonus);
+        return { total, urgency, difficulty, hoursScore, quizBonus };
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      // Tab Switching
+      window.switchTab = function (tabName) {
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+        });
+      };
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Modal Helpers
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      function openConfirm(title, message, btnText, onConfirm) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        const actionBtn = document.getElementById("confirmActionBtn");
+        actionBtn.textContent = btnText;
+        pendingConfirmCallback = onConfirm;
+        openModal("confirmModal");
+      }
+
+      document.getElementById("confirmActionBtn").addEventListener("click", () => {
+        if (typeof pendingConfirmCallback === "function") {
+          pendingConfirmCallback();
+        }
+        pendingConfirmCallback = null;
+        closeModal("confirmModal");
+      });
+
+      // Render Urgent Banner
+      function renderUrgentBanner() {
+        const banner = document.getElementById("urgentBanner");
+        const textEl = document.getElementById("urgentBannerText");
+        const urgentOpen = tasks
+          .filter((t) => !t.completed && getDaysRemaining(t) <= 2)
+          .sort((a, b) => computePriority(b).total - computePriority(a).total);
+
+        if (urgentOpen.length === 0) {
+          banner.classList.remove("show");
+          return;
+        }
+
+        const top = urgentOpen[0];
+        const overdueCount = urgentOpen.filter((t) => getDaysRemaining(t) < 0).length;
+        const dueSoonText =
+          overdueCount > 0
+            ? `${overdueCount} overdue item(s) need immediate attention.`
+            : `${urgentOpen.length} open item(s) due within 48 hours.`;
+
+        textEl.innerHTML = `<strong>Urgent Reminder:</strong> ${escapeHtml(dueSoonText)} Top priority: <strong>${escapeHtml(top.title)}</strong> (${escapeHtml(top.course)}) — ${escapeHtml(formatDueLabel(top))}.`;
+        banner.classList.add("show");
+      }
+
+      document.getElementById("urgentJumpBtn").addEventListener("click", () => {
+        switchTab("home");
+      });
+
+      // Render Home Tab
+      function renderHome() {
+        const openTasks = tasks
+          .filter((t) => !t.completed)
+          .map((t) => ({ task: t, score: computePriority(t), cls: getTaskClassification(t) }))
+          .sort((a, b) => b.score.total - a.score.total);
+
+        const completedCount = tasks.filter((t) => t.completed).length;
+        const totalHours = openTasks.reduce((sum, x) => sum + (Number(x.task.hours) || 0), 0);
+        const quizCount = openTasks.filter((x) => x.task.type === "quiz").length;
+        const practicalCount = openTasks.filter((x) => x.cls.label === "Practical").length;
+
+        document.getElementById("homeStats").innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">Open Tasks</div>
+            <div class="stat-value">${openTasks.length}</div>
+            <div class="stat-note">${quizCount} quiz(zes) · ${openTasks.length - quizCount} assignment(s)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Study Load</div>
+            <div class="stat-value">${totalHours.toFixed(1)}h</div>
+            <div class="stat-note">Estimated open hours</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Practical / Theory</div>
+            <div class="stat-value">${practicalCount} / ${openTasks.length - practicalCount}</div>
+            <div class="stat-note">Auto-classified split</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value">${completedCount}</div>
+            <div class="stat-note">Out of ${tasks.length} total items</div>
+          </div>
+        `;
+
+        // Hero Start First Card
+        const heroEl = document.getElementById("heroPriorityContainer");
+        if (openTasks.length === 0) {
+          heroEl.innerHTML = `
+            <div class="empty-state" style="margin-bottom: 18px;">
+              <h3>All caught up!</h3>
+              <p style="margin-bottom: 12px;">You have no pending assignments or quizzes.</p>
+              <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add New Task</button>
+            </div>
+          `;
+        } else {
+          const top = openTasks[0];
+          const t = top.task;
+          const s = top.score;
+          heroEl.innerHTML = `
+            <div class="hero-priority">
+              <div class="hero-priority-top">
+                <div>
+                  <div class="hero-kicker">Start With This First</div>
+                  <div class="hero-title">${escapeHtml(t.title)}</div>
+                  <div class="hero-meta">
+                    ${escapeHtml(t.course)} · ${t.type === "quiz" ? "Quiz" : "Assignment"} · ${top.cls.label} (${top.cls.source}) · ${escapeHtml(formatDueLabel(t))}
+                  </div>
+                </div>
+                <div class="score-ring">
+                  <div class="score-ring-num">${s.total}</div>
+                  <div class="score-ring-label">Priority / 100</div>
+                </div>
+              </div>
+              <div class="breakdown-pills">
+                <span class="breakdown-pill">Urgency: ${s.urgency}/45</span>
+                <span class="breakdown-pill">Difficulty (${t.difficulty}): ${s.difficulty}/25</span>
+                <span class="breakdown-pill">Est. ${t.hours}h: ${s.hoursScore}/20</span>
+                <span class="breakdown-pill">Quiz Bonus: +${s.quizBonus}</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn btn-primary btn-sm" onclick="coachForTask('${t.id}', 'tips')">Get AI Study Tips</button>
+                ${t.type === "quiz" ? `<button class="btn btn-ghost-light btn-sm" onclick="coachForTask('${t.id}', 'checklist')">Quiz Prep Checklist</button>` : ""}
+                <button class="btn btn-ghost-light btn-sm" onclick="toggleComplete('${t.id}')">Mark Complete</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Priority Queue
+        const queueEl = document.getElementById("priorityQueueList");
+        if (openTasks.length === 0) {
+          queueEl.innerHTML = `<p class="section-sub">Pending items will appear here ranked by Priority Score.</p>`;
+        } else {
+          queueEl.innerHTML = openTasks
+            .map((item, idx) => {
+              const t = item.task;
+              const scoreClass = item.score.total >= 75 ? "high" : item.score.total >= 50 ? "mid" : "";
+              return `
+                <div class="queue-item">
+                  <div class="queue-rank">#${idx + 1}</div>
+                  <div class="queue-main">
+                    <div class="queue-title">${escapeHtml(t.title)}</div>
+                    <div class="queue-meta">
+                      <span>${escapeHtml(t.course)}</span>
+                      <span>•</span>
+                      <span>${item.cls.label}</span>
+                      <span>•</span>
+                      <span>${escapeHtml(formatDueLabel(t))}</span>
+                    </div>
+                  </div>
+                  <span class="score-chip ${scoreClass}">${item.score.total}/100</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        // Course Auto-Classifier List
+        const uniqueCourses = [];
+        const seen = new Set();
+        tasks.forEach((t) => {
+          const clean = (t.course || "").trim();
+          const key = clean.toLowerCase();
+          if (clean && !seen.has(key)) {
+            seen.add(key);
+            uniqueCourses.push({ name: clean, key });
+          }
+        });
+
+        const classEl = document.getElementById("courseClassifierList");
+        if (uniqueCourses.length === 0) {
+          classEl.innerHTML = `<p class="section-sub">Add tasks to see automatic course classifications.</p>`;
+        } else {
+          classEl.innerHTML = uniqueCourses
+            .map((c) => {
+              const autoVal = autoClassifyCourse(c.name);
+              const overrideVal = courseOverrides[c.key] || "auto";
+              const effective = overrideVal === "auto" ? autoVal : overrideVal;
+              return `
+                <div class="course-class-row">
+                  <div>
+                    <div class="course-class-name">${escapeHtml(c.name)}</div>
+                    <div class="course-class-hint">
+                      Auto-detected: <strong>${autoVal}</strong> · Active: <strong>${effective}</strong>
+                    </div>
+                  </div>
+                  <select
+                    class="select-compact"
+                    aria-label="Override classification for ${escapeHtml(c.name)}"
+                    onchange="setCourseOverride('${encodeURIComponent(c.key)}', this.value)"
+                  >
+                    <option value="auto" ${overrideVal === "auto" ? "selected" : ""}>Auto (${autoVal})</option>
+                    <option value="Practical" ${overrideVal === "Practical" ? "selected" : ""}>Practical</option>
+                    <option value="Theoretical" ${overrideVal === "Theoretical" ? "selected" : ""}>Theoretical</option>
+                  </select>
+                </div>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      window.setCourseOverride = function (encodedKey, value) {
+        const key = decodeURIComponent(encodedKey);
+        if (value === "auto") delete courseOverrides[key];
+        else courseOverrides[key] = value;
+        saveCourseOverrides();
+        renderAll();
+        showToast("Course classification updated");
+      };
+
+      // Render Assignments & Quizzes Manager
+      function renderManager() {
+        const listEl = document.getElementById("taskList");
+        const q = currentSearch.trim().toLowerCase();
+
+        const filtered = tasks
+          .map((t) => ({ task: t, score: computePriority(t), cls: getTaskClassification(t) }))
+          .filter(({ task, cls }) => {
+            if (q) {
+              const hay = `${task.title} ${task.course}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            if (currentFilter === "assignment" && task.type !== "assignment") return false;
+            if (currentFilter === "quiz" && task.type !== "quiz") return false;
+            if (currentFilter === "practical" && cls.label !== "Practical") return false;
+            if (currentFilter === "theoretical" && cls.label !== "Theoretical") return false;
+            if (currentFilter === "open" && task.completed) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            if (a.task.completed !== b.task.completed) return a.task.completed ? 1 : -1;
+            return b.score.total - a.score.total;
+          });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <h3>No matching tasks</h3>
+              <p style="margin-bottom: 12px;">Try clearing your search/filter or add a new assignment or quiz.</p>
+              <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add Task</button>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map(({ task: t, score, cls }) => {
+            const diffBadge =
+              t.difficulty === "Hard"
+                ? "badge-hard"
+                : t.difficulty === "Easy"
+                ? "badge-easy"
+                : "badge-medium";
+            const clsBadge = cls.label === "Practical" ? "badge-practical" : "badge-theoretical";
+            const typeBadge = t.type === "quiz" ? "badge-quiz" : "badge-assignment";
+            const scoreChipClass = score.total >= 75 ? "high" : score.total >= 50 ? "mid" : "";
+
+            return `
+              <article class="task-card ${t.completed ? "completed" : ""}">
+                <div>
+                  <div class="task-top">
+                    <div class="task-badges">
+                      <span class="badge ${typeBadge}">${t.type === "quiz" ? "Quiz" : "Assignment"}</span>
+                      <span class="badge ${clsBadge}">${cls.label}</span>
+                      <span class="badge ${diffBadge}">${t.difficulty}</span>
+                      ${t.completed ? `<span class="badge badge-done">Completed</span>` : ""}
+                    </div>
+                    ${!t.completed ? `<span class="score-chip ${scoreChipClass}">${score.total}/100</span>` : ""}
+                  </div>
+                  <h3 class="task-title">${escapeHtml(t.title)}</h3>
+                  <div class="task-course">${escapeHtml(t.course)}</div>
+                </div>
+
+                <div class="task-details">
+                  <span>Due: <strong>${escapeHtml(formatDueLabel(t))}</strong></span>
+                  <span>Est: <strong>${t.hours}h</strong></span>
+                </div>
+
+                <div class="task-override-row">
+                  <span>Classification (${cls.source}):</span>
+                  <select
+                    class="select-compact"
+                    aria-label="Task classification override"
+                    onchange="setTaskOverride('${t.id}', this.value)"
+                  >
+                    <option value="auto" ${t.override === "auto" || !t.override ? "selected" : ""}>Auto / Course</option>
+                    <option value="Practical" ${t.override === "Practical" ? "selected" : ""}>Practical</option>
+                    <option value="Theoretical" ${t.override === "Theoretical" ? "selected" : ""}>Theoretical</option>
+                  </select>
+                </div>
+
+                <div class="task-actions">
+                  <button class="btn btn-primary btn-sm" onclick="toggleComplete('${t.id}')">
+                    ${t.completed ? "Reopen" : "Complete"}
+                  </button>
+                  ${
+                    !t.completed
+                      ? `<button class="btn btn-outline btn-sm" onclick="coachForTask('${t.id}', 'tips')">AI Tips</button>`
+                      : ""
+                  }
+                  <button class="btn btn-outline btn-sm" onclick="editTask('${t.id}')">Edit</button>
+                  <button class="btn btn-danger-soft btn-sm" onclick="confirmDeleteTask('${t.id}')">Delete</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      window.setTaskOverride = function (id, val) {
+        const t = tasks.find((x) => x.id === id);
+        if (!t) return;
+        t.override = val;
+        saveTasks();
+        renderAll();
+        showToast("Task classification updated");
+      };
+
+      window.toggleComplete = function (id) {
+        const t = tasks.find((x) => x.id === id);
+        if (!t) return;
+        t.completed = !t.completed;
+        saveTasks();
+        renderAll();
+        showToast(t.completed ? "Marked as completed!" : "Task reopened");
+      };
+
+      window.confirmDeleteTask = function (id) {
+        const t = tasks.find((x) => x.id === id);
+        if (!t) return;
+        openConfirm(
+          "Delete Task",
+          `Are you sure you want to delete "${t.title}" (${t.course})?`,
+          "Delete",
+          () => {
+            tasks = tasks.filter((x) => x.id !== id);
+            saveTasks();
+            renderAll();
+            showToast("Task deleted");
+          }
+        );
+      };
+
+      // Filter & Search Events
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        currentSearch = e.target.value;
+        renderManager();
+      });
+
+      document.querySelectorAll("#filterPills .pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#filterPills .pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          currentFilter = pill.dataset.filter;
+          renderManager();
+        });
+      });
+
+      document.getElementById("resetSampleBtn").addEventListener("click", () => {
+        openConfirm(
+          "Reset Sample Courses",
+          "Replace your current task list with the 5 sample Business courses?",
+          "Reset Data",
+          () => {
+            tasks = createSampleTasks();
+            courseOverrides = {};
+            saveTasks();
+            saveCourseOverrides();
+            renderAll();
+            showToast("Sample Business courses restored");
+          }
+        );
+      });
+
+      // Add / Edit Task Modal
+      window.openTaskModal = function (taskToEdit = null) {
+        document.getElementById("taskModalTitle").textContent = taskToEdit
+          ? "Edit Assignment / Quiz"
+          : "Add Assignment / Quiz";
+        document.getElementById("taskId").value = taskToEdit ? taskToEdit.id : "";
+        document.getElementById("taskTitle").value = taskToEdit ? taskToEdit.title : "";
+        document.getElementById("taskType").value = taskToEdit ? taskToEdit.type : "assignment";
+        document.getElementById("taskCourse").value = taskToEdit ? taskToEdit.course : "";
+        document.getElementById("taskDate").value = taskToEdit ? taskToEdit.date : formatDateOffset(2);
+        document.getElementById("taskTime").value = taskToEdit ? taskToEdit.time || "" : "";
+        document.getElementById("taskDifficulty").value = taskToEdit ? taskToEdit.difficulty : "Medium";
+        document.getElementById("taskHours").value = taskToEdit ? taskToEdit.hours : 3;
+        document.getElementById("taskCategoryOverride").value = taskToEdit
+          ? taskToEdit.override || "auto"
+          : "auto";
+        openModal("taskModal");
+      };
+
+      window.editTask = function (id) {
+        const t = tasks.find((x) => x.id === id);
+        if (t) openTaskModal(t);
+      };
+
+      document.getElementById("quickAddBtn").addEventListener("click", () => openTaskModal());
+      document.getElementById("managerAddBtn").addEventListener("click", () => openTaskModal());
+
+      document.getElementById("taskForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("taskId").value.trim();
+        const payload = {
+          id: id || "task-" + Date.now(),
+          title: document.getElementById("taskTitle").value.trim(),
+          type: document.getElementById("taskType").value,
+          course: document.getElementById("taskCourse").value.trim(),
+          date: document.getElementById("taskDate").value,
+          time: document.getElementById("taskTime").value,
+          difficulty: document.getElementById("taskDifficulty").value,
+          hours: Math.max(0.5, parseFloat(document.getElementById("taskHours").value) || 1),
+          override: document.getElementById("taskCategoryOverride").value,
+          completed: false
+        };
+
+        if (id) {
+          const existing = tasks.find((x) => x.id === id);
+          if (existing) payload.completed = existing.completed;
+          tasks = tasks.map((x) => (x.id === id ? payload : x));
+          showToast("Task updated");
+        } else {
+          tasks.push(payload);
+          showToast("Task added");
+        }
+
+        saveTasks();
+        closeModal("taskModal");
+        renderAll();
+      });
+
+      // Gemini AI Study Coach
+      function getApiKey() {
+        return localStorage.getItem(STORAGE_API_KEY) || "";
+      }
+
+      function getModel() {
+        const saved = localStorage.getItem(STORAGE_MODEL);
+        const valid = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro"];
+        return valid.includes(saved) ? saved : "gemini-2.5-flash";
+      }
+
+      function updateApiStatusUI() {
+        const hasKey = Boolean(getApiKey());
+        document.getElementById("apiDot").classList.toggle("ready", hasKey);
+        document.getElementById("apiStatusLabel").textContent = hasKey ? "Gemini Live" : "Offline Engine";
+        document.getElementById("coachContextLabel").textContent = hasKey
+          ? `Gemini Live AI (${getModel()}) — Offline fallback enabled`
+          : "Built-in Smart Engine (Offline) — Optional Gemini key available";
+      }
+
+      function openApiModal() {
+        document.getElementById("geminiKeyInput").value = getApiKey();
+        document.getElementById("geminiModelInput").value = getModel();
+        openModal("apiModal");
+      }
+
+      document.getElementById("openApiModalBtn").addEventListener("click", openApiModal);
+      document.getElementById("coachConfigBtn").addEventListener("click", openApiModal);
+
+      document.getElementById("apiForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const key = document.getElementById("geminiKeyInput").value.trim();
+        const model = document.getElementById("geminiModelInput").value;
+        if (key) localStorage.setItem(STORAGE_API_KEY, key);
+        else localStorage.removeItem(STORAGE_API_KEY);
+        localStorage.setItem(STORAGE_MODEL, model);
+        updateApiStatusUI();
+        closeModal("apiModal");
+        showToast("Gemini AI settings saved");
+      });
+
+      document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_API_KEY);
+        document.getElementById("geminiKeyInput").value = "";
+        updateApiStatusUI();
+        closeModal("apiModal");
+        showToast("API key removed");
+      });
+
+      function renderCoachSelector(preserveId = null) {
+        const select = document.getElementById("coachTaskSelect");
+        const prev = preserveId || select.value;
+        const openTasks = tasks
+          .filter((t) => !t.completed)
+          .sort((a, b) => computePriority(b).total - computePriority(a).total);
+
+        if (openTasks.length === 0) {
+          select.innerHTML = `<option value="">No open tasks (General Study Mode)</option>`;
+          return;
+        }
+
+        select.innerHTML =
+          openTasks
+            .map((t) => {
+              const cls = getTaskClassification(t).label;
+              const score = computePriority(t).total;
+              return `<option value="${t.id}">[${score}/100] ${escapeHtml(t.title)} — ${escapeHtml(t.course)} (${cls})</option>`;
+            })
+            .join("") + `<option value="">General Study Question (No specific task)</option>`;
+
+        if (prev && [...select.options].some((o) => o.value === prev)) {
+          select.value = prev;
+        }
+      }
+
+      function getSelectedCoachTask() {
+        const id = document.getElementById("coachTaskSelect").value;
+        return tasks.find((t) => t.id === id) || null;
+      }
+
+      // Safe lightweight Markdown formatter for AI replies
+      function formatAiText(raw, isChecklist = false) {
+        const lines = String(raw || "").split(/\r?\n/);
+        let html = "";
+        let inList = false;
+        let checklistItems = [];
+
+        const inlineFormat = (txt) =>
+          escapeHtml(txt)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+        lines.forEach((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            if (inList) {
+              html += "</ul>";
+              inList = false;
+            }
+            return;
+          }
+
+          const checkMatch = trimmed.match(/^(?:[-*]|\d+[.)])\s+(?:\[\s*\]\s*)?(.+)$/);
+          if (isChecklist && checkMatch) {
+            checklistItems.push(checkMatch[1]);
+            return;
+          }
+
+          if (/^#{1,4}\s+/.test(trimmed)) {
+            if (inList) {
+              html += "</ul>";
+              inList = false;
+            }
+            html += `<h4>${inlineFormat(trimmed.replace(/^#{1,4}\s+/, ""))}</h4>`;
+          } else if (/^(?:[-*]|\d+[.)])\s+/.test(trimmed)) {
+            if (!inList) {
+              html += "<ul>";
+              inList = true;
+            }
+            html += `<li>${inlineFormat(trimmed.replace(/^(?:[-*]|\d+[.)])\s+/, ""))}</li>`;
+          } else {
+            if (inList) {
+              html += "</ul>";
+              inList = false;
+            }
+            html += `<p>${inlineFormat(trimmed)}</p>`;
+          }
+        });
+
+        if (inList) html += "</ul>";
+
+        if (isChecklist && checklistItems.length > 0) {
+          html += `<div class="checklist-box">${checklistItems
+            .map(
+              (item) => `
+                <label class="checklist-item">
+                  <input type="checkbox" />
+                  <span>${inlineFormat(item)}</span>
+                </label>
+              `
+            )
+            .join("")}</div>`;
+        }
+
+        return html || `<p>${inlineFormat(raw)}</p>`;
+      }
+
+      function appendChatMessage(role, content, options = {}) {
+        const container = document.getElementById("chatMessages");
+        const div = document.createElement("div");
+        div.className = `msg ${role === "user" ? "msg-user" : "msg-ai"}`;
+        if (role === "user") {
+          div.textContent = content;
+        } else {
+          div.innerHTML = options.rawHtml ? content : formatAiText(content, options.isChecklist);
+        }
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        return div;
+      }
+
+      function initWelcomeChat() {
+        const container = document.getElementById("chatMessages");
+        if (container.children.length > 0) return;
+        appendChatMessage(
+          "ai",
+          `<span class="ai-source-badge ai-source-offline">Built-in Smart Engine (Offline)</span>
+          <h4>Welcome to TaskMate AI Study Coach</h4>
+          <p>Works immediately offline with zero setup! Select any open assignment or quiz on the left to get tailored study tips or a 6-step interactive checklist — or add a Gemini API key anytime to enable <strong>Gemini Live AI</strong>.</p>`,
+          { rawHtml: true }
+        );
+      }
+
+      function badgeHtml(isLive) {
+        return isLive
+          ? `<span class="ai-source-badge ai-source-live">Gemini Live AI</span>`
+          : `<span class="ai-source-badge ai-source-offline">Built-in Smart Engine (Offline)</span>`;
+      }
+
+      function getTopPriorityTask() {
+        const open = tasks
+          .filter((t) => !t.completed)
+          .sort((a, b) => computePriority(b).total - computePriority(a).total);
+        return open[0] || null;
+      }
+
+      function buildOfflineTips(task) {
+        const target = task || getTopPriorityTask();
+        if (!target) {
+          return "### General Study Tips\n- Pick one concrete topic and set a 25-minute timer with no phone.\n- Practice active recall by closing your notes and summarizing key points.\n- Tackle the hardest concept first while your energy is highest.\n- End with 3 quick self-test questions to confirm understanding.";
+        }
+        const cls = getTaskClassification(target).label;
+        const text = `${target.course} ${target.title}`.toLowerCase();
+        const tips = [];
+
+        if (/accounting|finance|financial|valuation|npv|irr|ratio|cash flow|budget|tax|audit/.test(text)) {
+          tips.push("Work through 2–3 solved numerical examples step by step before practicing solo.");
+          tips.push("Double-check signs, debit/credit balance, and units on every intermediate step.");
+          tips.push("Build a compact formula card (e.g., NPV, IRR, ratios) and note when each applies.");
+          tips.push(`Time yourself on one full problem set to fit comfortably within ${target.hours}h.`);
+        } else if (/stat|math|regression|hypothesis|econometric|analytics|calculus|algebra|quant/.test(text)) {
+          tips.push("Write a 1-page formula sheet clearly labeling assumptions and test conditions.");
+          tips.push("Solve at least 5 varied practice problems without checking the answer key first.");
+          tips.push("Always write a 1-sentence interpretation of your numerical result (exams grade this).");
+          tips.push("Flag any recurring calculation mistake and review it in your final 15 minutes.");
+        } else if (/marketing|management|organizational|behavior|behaviour|strategy|leadership|hr|human resource/.test(text)) {
+          tips.push("Anchor answers to a named framework (4Ps, STP, SWOT, Porter's 5) with a real example.");
+          tips.push("Outline your key bullet points before writing paragraphs to keep arguments crisp.");
+          tips.push("Use active recall: explain each core theory out loud in under 60 seconds.");
+          tips.push("Connect lecture terms directly to the case brief or prompt rubric.");
+        } else if (/law|legal|ethics|history|governance|philosophy|sociology|communication/.test(text)) {
+          tips.push("Convert key terms, rules, and exceptions into short flashcards (Term → Rule → Example).");
+          tips.push("Pay special attention to rule exceptions and edge cases — quizzes love testing them.");
+          tips.push("Summarize each chapter in 3 crisp bullet points using your own words.");
+          tips.push("Review in two short 25-minute blocks rather than cramming everything at once.");
+        } else if (cls === "Practical") {
+          tips.push("Split the task into milestones: setup → core problem steps → verification.");
+          tips.push("Start with the hardest calculation or build section while focus is highest.");
+          tips.push("Test your output against the assignment rubric and verify every requirement.");
+          tips.push(`Pace your ${target.hours}h into focused 25-minute Pomodoro blocks with 5-minute breaks.`);
+        } else {
+          tips.push("Read the rubric headings first so your time targets the highest-weighted sections.");
+          tips.push("Summarize each lecture section in 3 own-word bullets without copying slides.");
+          tips.push("Quiz yourself from memory before moving on to the next topic.");
+          tips.push(`Split your ${target.hours}h into short review cycles and finish with a 10-minute recap.`);
+        }
+
+        return `### Study Tips: ${target.title} (${target.course})\n` + tips.map((t) => `- ${t}`).join("\n");
+      }
+
+      function buildOfflineChecklist(task) {
+        const target = task || getTopPriorityTask();
+        const label = target ? `${target.title} (${target.course})` : "your upcoming quiz";
+        const cls = target ? getTaskClassification(target).label : "General";
+        const steps = cls === "Practical"
+          ? [
+              `Review the exact scope, formula sheet, and rubric for ${label}`,
+              "Work through 2 fully solved textbook or lecture examples",
+              "Attempt 3–5 fresh practice problems without checking solutions",
+              "Check weak steps, sign errors, or formula mix-ups",
+              "Run one timed 20-minute mock drill under exam conditions",
+              "Organize notes, calculator, and final summary for quick pre-quiz review"
+            ]
+          : [
+              `List the top 4–5 key concepts tested in ${label}`,
+              "Condense each lecture slide deck into a 1-page own-word summary",
+              "Create quick flashcards for definitions, frameworks, and exceptions",
+              "Test yourself from memory (active recall) without opening notes",
+              "Review only the weakest concepts using real-world examples",
+              "Do a calm 10-minute final scan and confirm the quiz date and time"
+            ];
+        return `### 6-Step Prep Checklist: ${label}\n` + steps.map((s) => `- ${s}`).join("\n");
+      }
+
+      function buildOfflineAnswer(promptText, task) {
+        const q = (promptText || "").toLowerCase();
+        const top = task || getTopPriorityTask();
+        if (q.includes("checklist")) return buildOfflineChecklist(top);
+        if (q.includes("90-minute") || q.includes("plan") || q.includes("schedule")) {
+          const title = top ? `"${top.title}" (${top.course})` : "your top-priority task";
+          return [
+            `### 90-Minute Focus Plan for ${title}`,
+            "- **00–10 min:** Gather notes, check rubric/scope, and pick 1 clear goal.",
+            "- **10–35 min:** Deep block 1 — tackle the hardest problem or concept.",
+            "- **35–40 min:** Short break (stand up, hydrate, stay off social media).",
+            "- **40–65 min:** Deep block 2 — practice questions or outline core sections.",
+            "- **65–70 min:** Short break and reset.",
+            "- **70–90 min:** Self-test from memory and list 1 item to review next."
+          ].join("\n");
+        }
+        if (q.includes("practice questions")) {
+          const c = top ? top.course : "your course";
+          return [
+            `### 3 Quick Self-Test Prompts (${c})`,
+            "- **Concept Check:** Define the main framework or formula from this topic in one sentence. *Answer key: match your lecture notes' exact conditions.*",
+            "- **Application Check:** Give one real Business example showing how this topic changes a decision. *Answer key: connect input → method → outcome.*",
+            "- **Edge-Case Check:** Name one common exception or mistake when solving this type of problem. *Answer key: verify units, assumptions, and definitions.*"
+          ].join("\n");
+        }
+        if (q.includes("common mistakes")) {
+          return [
+            "### Common Mistakes Business Students Should Avoid",
+            "- Re-reading slides passively instead of practicing active recall or timed problems.",
+            "- Skipping interpretation sentences after calculating a number (like NPV, ratios, or p-values).",
+            "- Ignoring hard tasks until the night before the deadline.",
+            "- Mixing up definitions or failing to apply a named framework to the case prompt."
+          ].join("\n");
+        }
+        const priorityNote = top
+          ? `Your #1 priority right now is **${top.title}** (${top.course}, ${computePriority(top).total}/100, ${formatDueLabel(top)}).`
+          : "Add an assignment or quiz to get a personalized priority recommendation.";
+        return `${priorityNote}\n\n${buildOfflineTips(top)}`;
+      }
+
+      async function callGemini(promptText, taskContext, isChecklist = false, mode = "chat") {
+        if (isAiBusy) return;
+        const apiKey = getApiKey();
+
+        const runOffline = (fallbackNotice = "") => {
+          const reply =
+            mode === "tips"
+              ? buildOfflineTips(taskContext)
+              : mode === "checklist" || isChecklist
+              ? buildOfflineChecklist(taskContext)
+              : buildOfflineAnswer(promptText, taskContext);
+          const noteHtml = fallbackNotice
+            ? `<p style="font-size:0.78rem;color:var(--warning);margin-bottom:6px;">${escapeHtml(fallbackNotice)}</p>`
+            : "";
+          appendChatMessage(
+            "ai",
+            `${badgeHtml(false)}${noteHtml}${formatAiText(reply, mode === "checklist" || isChecklist)}`,
+            { rawHtml: true }
+          );
+        };
+
+        if (!apiKey) {
+          runOffline();
+          return;
+        }
+
+        isAiBusy = true;
+        document.getElementById("sendChatBtn").disabled = true;
+        const loadingEl = appendChatMessage("ai", "<p>Thinking with Gemini Live AI...</p>", { rawHtml: true });
+
+        const model = getModel();
+        let systemText =
+          "You are TaskMate AI Study Coach for MSA University Business & Management Sciences students (and students from any faculty). " +
+          "Give clear, practical, structured, encouraging study advice tailored to university coursework. Keep responses concise and actionable.";
+
+        if (taskContext) {
+          const cls = getTaskClassification(taskContext).label;
+          const score = computePriority(taskContext).total;
+          systemText +=
+            ` Current focused item: Title="${taskContext.title}", Type="${taskContext.type}", Course="${taskContext.course}", ` +
+            `Classification="${cls}", Difficulty="${taskContext.difficulty}", EstimatedHours=${taskContext.hours}, ` +
+            `Due="${formatDueLabel(taskContext)}", PriorityScore=${score}/100.`;
+        }
+
+        const contents = chatHistory.slice(-6).map((m) => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.text }]
+        }));
+        contents.push({ role: "user", parts: [{ text: promptText }] });
+
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            model
+          )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemText }] },
+              contents
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            const errMsg = data?.error?.message || `HTTP ${res.status}`;
+            throw new Error(errMsg);
+          }
+
+          const reply =
+            data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim() ||
+            "No response generated. Please try rephrasing your question.";
+
+          chatHistory.push({ role: "user", text: promptText });
+          chatHistory.push({ role: "model", text: reply });
+
+          loadingEl.innerHTML = `${badgeHtml(true)}${formatAiText(reply, isChecklist)}`;
+        } catch (err) {
+          const offlineReply =
+            mode === "tips"
+              ? buildOfflineTips(taskContext)
+              : mode === "checklist" || isChecklist
+              ? buildOfflineChecklist(taskContext)
+              : buildOfflineAnswer(promptText, taskContext);
+          loadingEl.innerHTML = `${badgeHtml(false)}<p style="font-size:0.78rem;color:var(--warning);margin-bottom:6px;">Live API unavailable (${escapeHtml(err.message)}) — switched to offline smart engine.</p>${formatAiText(offlineReply, mode === "checklist" || isChecklist)}`;
+        } finally {
+          isAiBusy = false;
+          document.getElementById("sendChatBtn").disabled = false;
+          const container = document.getElementById("chatMessages");
+          container.scrollTop = container.scrollHeight;
+        }
+      }
+
+      document.getElementById("getTipsBtn").addEventListener("click", () => {
+        const task = getSelectedCoachTask();
+        if (!task) {
+          showToast("Select an open task first");
+          return;
+        }
+        const cls = getTaskClassification(task).label;
+        const userLabel = `Give me subject-specific study tips for "${task.title}" (${task.course})`;
+        const prompt = `Give 4-5 subject-specific study tips for "${task.title}" in "${task.course}" (${task.type}, ${cls}, ${task.difficulty} difficulty, ${task.hours} estimated hours). Focus on how to study efficiently for this specific topic and format.`;
+        appendChatMessage("user", userLabel);
+        callGemini(prompt, task, false, 'tips');
+      });
+
+      document.getElementById("getChecklistBtn").addEventListener("click", () => {
+        const task = getSelectedCoachTask();
+        if (!task) {
+          showToast("Select an open task first");
+          return;
+        }
+        const userLabel = `Create a quick prep checklist for "${task.title}" (${task.course})`;
+        const prompt = `Create a concise 6-step prep checklist for "${task.title}" in "${task.course}". Output a short heading followed by 6 bullet items starting with "- " so the student can check them off one by one.`;
+        appendChatMessage("user", userLabel);
+        callGemini(prompt, task, true, 'checklist');
+      });
+
+      document.querySelectorAll(".quick-prompt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const task = getSelectedCoachTask();
+          const prompt = btn.dataset.prompt;
+          appendChatMessage("user", prompt);
+          callGemini(prompt, task, false);
+        });
+      });
+
+      document.getElementById("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const question = input.value.trim();
+        if (!question) return;
+        input.value = "";
+        const task = getSelectedCoachTask();
+        appendChatMessage("user", question);
+        callGemini(question, task, false);
+      });
+
+      document.getElementById("clearChatBtn").addEventListener("click", () => {
+        chatHistory = [];
+        document.getElementById("chatMessages").innerHTML = "";
+        initWelcomeChat();
+      });
+
+      window.coachForTask = function (taskId, mode) {
+        switchTab("coach");
+        renderCoachSelector(taskId);
+        if (mode === "tips") {
+          document.getElementById("getTipsBtn").click();
+        } else if (mode === "checklist") {
+          document.getElementById("getChecklistBtn").click();
+        }
+      };
+
+      function renderAll() {
+        renderUrgentBanner();
+        renderHome();
+        renderManager();
+        renderCoachSelector();
+        updateApiStatusUI();
+      }
+
+      // Initialize
+      initWelcomeChat();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
